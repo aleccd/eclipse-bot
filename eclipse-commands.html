@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eclipse ─ Comandos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #09080e;
+      --bg2: #13111e;
+      --bg3: #181527;
+      --accent: #8b5cf6;
+      --accent2: #7c3aed;
+      --alight: #a78bfa;
+      --aglow: rgba(139, 92, 246, .3);
+      --asoft: rgba(139, 92, 246, .08);
+      --aborder: rgba(139, 92, 246, .18);
+      --pink: #d946ef;
+      --pglow: rgba(217, 70, 239, .15);
+      --t1: #eae8f0;
+      --t2: #918da0;
+      --t3: #5e5872;
+      --border: rgba(255, 255, 255, .06);
+      --font: 'Outfit', sans-serif;
+      --mono: 'JetBrains Mono', monospace
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--t1);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a,
+    button {
+      text-decoration: none;
+      color: inherit
+    }
+
+    .cursor-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: width .15s, height .15s, background .15s;
+      box-shadow: 0 0 12px var(--aglow);
+      mix-blend-mode: screen
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid rgba(139, 92, 246, .35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s
+    }
+
+    .cursor-dot.h {
+      width: 14px;
+      height: 14px;
+      background: var(--pink);
+      box-shadow: 0 0 20px var(--pglow)
+    }
+
+    .cursor-ring.h {
+      width: 50px;
+      height: 50px;
+      border-color: rgba(217, 70, 239, .3)
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2a2538;
+      border-radius: 3px
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes grain {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      10% {
+        transform: translate(-2%, -2%)
+      }
+
+      50% {
+        transform: translate(-1%, 3%)
+      }
+
+      90% {
+        transform: translate(-3%, 2%)
+      }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      animation: grain 4s steps(6) infinite
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      height: 64px;
+      background: rgba(9, 8, 14, .85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn .5s ease
+    }
+
+    .hl {
+      display: flex;
+      align-items: center;
+      gap: 36px
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform .3s
+    }
+
+    .logo:hover {
+      transform: scale(1.04)
+    }
+
+    .logo-i {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      position: relative;
+      box-shadow: 0 0 16px var(--aglow)
+    }
+
+    .logo-i::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: var(--bg);
+      border-radius: 50%;
+      top: 3px;
+      right: 1px
+    }
+
+    .logo-t {
+      font-weight: 700;
+      font-size: 17px;
+      background: linear-gradient(135deg, #fff 30%, var(--alight));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    nav {
+      display: flex;
+      gap: 26px
+    }
+
+    nav a {
+      color: var(--t1);
+      font-size: 14px;
+      font-weight: 500;
+      position: relative;
+      transition: color .2s
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--pink));
+      border-radius: 1px;
+      transition: width .3s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    nav a:hover {
+      color: var(--alight)
+    }
+
+    nav a:hover::after {
+      width: 100%
+    }
+
+    nav a.act {
+      color: var(--alight)
+    }
+
+    nav a.act::after {
+      width: 100%
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .status-dot-nav {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--t3);
+      transition: background .3s, box-shadow .3s
+    }
+
+    .status-dot-nav.online {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, .4)
+    }
+
+    .status-dot-nav.offline {
+      background: #f87171;
+      box-shadow: 0 0 8px rgba(248, 113, 113, .4)
+    }
+
+    .btn-dc {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all .25s;
+      box-shadow: 0 2px 12px var(--aglow)
+    }
+
+    .btn-dc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px var(--aglow)
+    }
+
+    .btn-dc svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .mob {
+      display: none;
+      background: none;
+      border: none;
+      width: 28px;
+      height: 28px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      align-items: center
+    }
+
+    .mob span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--t2);
+      border-radius: 1px;
+      transition: all .3s
+    }
+
+    .phero {
+      padding: 110px 24px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden
+    }
+
+    .phero::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(139, 92, 246, .1) 0%, transparent 70%);
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      pointer-events: none
+    }
+
+    .phero h1 {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      margin-bottom: 8px;
+      animation: fadeUp .5s ease both
+    }
+
+    .phero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .phero p {
+      color: var(--t2);
+      font-size: 14.5px;
+      max-width: 440px;
+      margin: 0 auto;
+      animation: fadeUp .5s ease both .1s
+    }
+
+    .phero .note {
+      color: var(--t3);
+      font-size: 12.5px;
+      margin-top: 6px;
+      animation: fadeUp .5s ease both .15s
+    }
+
+    .phero .note code {
+      font-family: var(--mono);
+      background: var(--asoft);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: var(--alight);
+      font-size: 11.5px
+    }
+
+    .controls {
+      max-width: 860px;
+      margin: 0 auto 24px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      animation: fadeUp .5s ease both .2s
+    }
+
+    .sbox {
+      width: 100%;
+      max-width: 440px;
+      position: relative
+    }
+
+    .sbox input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px 12px 42px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--t1);
+      outline: none;
+      transition: border-color .25s, box-shadow .25s
+    }
+
+    .sbox input::placeholder {
+      color: var(--t3)
+    }
+
+    .sbox input:focus {
+      border-color: var(--aborder);
+      box-shadow: 0 0 0 3px var(--asoft)
+    }
+
+    .sbox svg {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--t3);
+      pointer-events: none
+    }
+
+    .scount {
+      font-size: 12px;
+      color: var(--t3);
+      font-weight: 500;
+      margin-top: -6px
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .tab {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--t2);
+      padding: 7px 18px;
+      border-radius: 100px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .25s
+    }
+
+    .tab:hover {
+      border-color: var(--aborder);
+      color: var(--t1)
+    }
+
+    .tab.act {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 3px 14px var(--aglow)
+    }
+
+    .cmds {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 60px
+    }
+
+    .cgroup {
+      margin-bottom: 28px
+    }
+
+    .cgroup.hid {
+      display: none
+    }
+
+    .cgh {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .cgi {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--asoft);
+      border: 1px solid var(--aborder);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px
+    }
+
+    .cgn {
+      font-size: 16px;
+      font-weight: 700
+    }
+
+    .cgc {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--t3);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 100px;
+      margin-left: auto
+    }
+
+    .cgrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px
+    }
+
+    .cc {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .cc::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--pink));
+      opacity: 0;
+      transition: opacity .25s
+    }
+
+    .cc:hover {
+      border-color: var(--aborder);
+      background: var(--bg3);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, .04)
+    }
+
+    .cc:hover::before {
+      opacity: 1
+    }
+
+    .cc.hid {
+      display: none
+    }
+
+    .ccn {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--alight);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .ccn .sl {
+      color: var(--t3);
+      font-weight: 400
+    }
+
+    .ccn .pf {
+      color: var(--pink);
+      font-weight: 400
+    }
+
+    .cc p {
+      font-size: 12.5px;
+      color: var(--t2);
+      line-height: 1.5
+    }
+
+    .cbadges {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: wrap
+    }
+
+    .cbadge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px
+    }
+
+    .b-perm {
+      background: rgba(251, 191, 36, .1);
+      color: #fbbf24
+    }
+
+    .b-cd {
+      background: rgba(56, 189, 248, .1);
+      color: #38bdf8
+    }
+
+    .b-new {
+      background: rgba(34, 197, 94, .1);
+      color: #4ade80
+    }
+
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+      display: none
+    }
+
+    .empty.vis {
+      display: block
+    }
+
+    .empty .em {
+      font-size: 40px;
+      margin-bottom: 12px
+    }
+
+    .empty p {
+      color: var(--t3);
+      font-size: 14px
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--t3);
+      position: relative;
+      z-index: 1
+    }
+
+    footer nav {
+      display: flex;
+      gap: 20px
+    }
+
+    footer nav a {
+      color: var(--t3);
+      transition: color .2s
+    }
+
+    footer nav a:hover {
+      color: var(--alight)
+    }
+
+    @media(max-width:700px) {
+
+      body,
+      a,
+      button {
+        cursor: auto
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        display: none
+      }
+
+      header {
+        padding: 0 16px;
+        height: 58px
+      }
+
+      header nav {
+        display: none;
+        position: absolute;
+        top: 58px;
+        left: 0;
+        right: 0;
+        background: rgba(9, 8, 14, .95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        flex-direction: column;
+        padding: 16px 20px;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+        z-index: 999
+      }
+
+      header nav.open {
+        display: flex
+      }
+
+      header nav a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 15px
+      }
+
+      header nav a:last-child {
+        border-bottom: none
+      }
+
+      header nav a::after {
+        display: none
+      }
+
+      .mob {
+        display: flex
+      }
+
+      .mob.open span:nth-child(1) {
+        transform: rotate(45deg) translate(4px, 4px)
+      }
+
+      .mob.open span:nth-child(2) {
+        opacity: 0
+      }
+
+      .mob.open span:nth-child(3) {
+        transform: rotate(-45deg) translate(4px, -4px)
+      }
+
+      .btn-dc span {
+        display: none
+      }
+
+      .btn-dc {
+        padding: 9px
+      }
+
+      .phero {
+        padding: 90px 16px 24px
+      }
+
+      .phero h1 {
+        font-size: 1.6rem
+      }
+
+      .controls {
+        padding: 0 16px
+      }
+
+      .tabs {
+        gap: 5px
+      }
+
+      .tab {
+        padding: 6px 14px;
+        font-size: 12px
+      }
+
+      .cmds {
+        padding: 0 16px 50px
+      }
+
+      .cgrid {
+        grid-template-columns: 1fr
+      }
+
+      .cc {
+        padding: 12px
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+        padding: 16px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor-dot" id="cD"></div>
+  <div class="cursor-ring" id="cR"></div>
+  <canvas id="particles"></canvas>
+  <header>
+    <div class="hl">
+      <a href="index.html" class="logo">
+        <div class="logo-i"></div><span class="logo-t">Eclipse</span>
+      </a>
+      <nav id="navMenu">
+        <a href="eclipse-commands.html" class="act">Commands</a>
+        <a href="404.html">Proximamente</a>
+        <a href="eclipse-status.html" class="nav-status"><span class="status-dot-nav" id="navDot"></span>Status</a>
+      </nav>
+    </div>
+     <div style="display:flex;align-items:center;gap:10px">
+      <button class="mob" aria-label="Menú"><span></span><span></span><span></span></button>
+      <button class="btn-dc">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+        </svg>
+        <span>PROXIMAMENTE</span>
+      </button>
+    </div>
+  </header>
+  <section class="phero">
+    <h1>Lista de <span>Comandos</span></h1>
+    <p>Todos los comandos de Eclipse organizados por categoría.</p>
+    <div class="note">Economía usa prefijo <code>!</code> · El resto usa <code>/</code> slash commands</div>
+  </section>
+  <div class="controls">
+    <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg><input type="text" id="si" placeholder="Buscar comando..." autocomplete="off"></div>
+    <div class="scount" id="sc"></div>
+    <div class="tabs"><button class="tab act" data-cat="all">Todos</button><button class="tab" data-cat="eco">💰
+        Economía</button><button class="tab" data-cat="mod">🛡️ Moderación</button><button class="tab" data-cat="cfg">⚙️
+        Config</button><button class="tab" data-cat="rec">📅 Recordatorios</button><button class="tab" data-cat="util">⚡
+        Utilidades</button></div>
+  </div>
+  <div class="cmds" id="cmds">
+    <div class="cgroup" data-cat="eco">
+      <div class="cgh">
+        <div class="cgi">💰</div><span class="cgn">Economía</span><span class="cgc" data-cc="eco"></span>
+      </div>
+      <div class="cgrid">
+        <div class="cc" data-cat="eco" data-n="balance" data-d="revisa wallet y banco">
+          <div class="ccn"><span class="pf">!</span>balance</div>
+          <p>Revisa cuántas monedas tienes en wallet y banco.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="daily" data-d="recompensa diaria">
+          <div class="ccn"><span class="pf">!</span>daily</div>
+          <p>Reclama tu recompensa diaria de monedas.</p>
+          <div class="cbadges"><span class="cbadge b-cd">24h CD</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="work" data-d="trabaja para ganar monedas">
+          <div class="ccn"><span class="pf">!</span>work</div>
+          <p>Trabaja para ganar monedas con trabajos aleatorios.</p>
+          <div class="cbadges"><span class="cbadge b-cd">30m CD</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="deposit" data-d="deposita monedas en banco">
+          <div class="ccn"><span class="pf">!</span>deposit</div>
+          <p>Deposita monedas de tu wallet al banco.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="withdraw" data-d="retira monedas del banco">
+          <div class="ccn"><span class="pf">!</span>withdraw</div>
+          <p>Retira monedas del banco a tu wallet.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="beg" data-d="pide monedas">
+          <div class="ccn"><span class="pf">!</span>beg</div>
+          <p>Pide monedas a extraños.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="rob" data-d="roba monedas a otro usuario">
+          <div class="ccn"><span class="pf">!</span>rob</div>
+          <p>Intenta robar monedas de otro usuario.</p>
+          <div class="cbadges"><span class="cbadge b-cd">1h CD</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="crime" data-d="comete un crimen por monedas">
+          <div class="ccn"><span class="pf">!</span>crime</div>
+          <p>Comete un crimen para ganar monedas.</p>
+          <div class="cbadges"><span class="cbadge b-cd">45m CD</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="fish" data-d="pesca y vende">
+          <div class="ccn"><span class="pf">!</span>fish</div>
+          <p>Pesca peces y véndelos.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="hunt" data-d="caza animales">
+          <div class="ccn"><span class="pf">!</span>hunt</div>
+          <p>Caza animales y véndelos.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="buy" data-d="compra items de la tienda">
+          <div class="ccn"><span class="pf">!</span>buy</div>
+          <p>Compra items de la tienda.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="store" data-d="ver tienda">
+          <div class="ccn"><span class="pf">!</span>store</div>
+          <p>Muestra items disponibles.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="inventory" data-d="ver inventario">
+          <div class="ccn"><span class="pf">!</span>inventory</div>
+          <p>Muestra tu inventario.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="use" data-d="usa un item">
+          <div class="ccn"><span class="pf">!</span>use</div>
+          <p>Usa un item del inventario.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="pay" data-d="paga monedas a otro">
+          <div class="ccn"><span class="pf">!</span>pay</div>
+          <p>Transfiere monedas a otro usuario.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="leaderboard" data-d="ranking de monedas">
+          <div class="ccn"><span class="pf">!</span>leaderboard</div>
+          <p>Ranking de usuarios con más monedas.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="ruleta" data-d="juega a la ruleta">
+          <div class="ccn"><span class="pf">!</span>ruleta</div>
+          <p>Apuesta monedas en la ruleta.</p>
+        </div>
+        <div class="cc" data-cat="eco" data-n="ecoadmin" data-d="admin de economía">
+          <div class="ccn"><span class="pf">!</span>ecoadmin</div>
+          <p>Gestiona la economía del servidor.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="econconfig" data-d="configurar economía">
+          <div class="ccn"><span class="pf">!</span>econconfig</div>
+          <p>Configura el sistema de economía.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="eco" data-n="shopadmin" data-d="admin de tienda">
+          <div class="ccn"><span class="pf">!</span>shopadmin</div>
+          <p>Gestiona items de la tienda.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cgroup" data-cat="mod">
+      <div class="cgh">
+        <div class="cgi">🛡️</div><span class="cgn">Moderación</span><span class="cgc" data-cc="mod"></span>
+      </div>
+      <div class="cgrid">
+        <div class="cc" data-cat="mod" data-n="ban" data-d="banea un usuario">
+          <div class="ccn"><span class="sl">/</span>ban</div>
+          <p>Banea permanentemente a un usuario.</p>
+          <div class="cbadges"><span class="cbadge b-perm">BAN_MEMBERS</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="kick" data-d="expulsa un usuario">
+          <div class="ccn"><span class="sl">/</span>kick</div>
+          <p>Expulsa a un usuario.</p>
+          <div class="cbadges"><span class="cbadge b-perm">KICK_MEMBERS</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="clear" data-d="elimina mensajes">
+          <div class="ccn"><span class="sl">/</span>clear</div>
+          <p>Elimina mensajes del canal.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MANAGE_MESSAGES</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="warn" data-d="advierte un usuario">
+          <div class="ccn"><span class="sl">/</span>warn</div>
+          <p>Advierte a un usuario.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MODERATE_MEMBERS</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="warnings" data-d="ver advertencias">
+          <div class="ccn"><span class="sl">/</span>warnings</div>
+          <p>Muestra advertencias de un usuario.</p>
+        </div>
+        <div class="cc" data-cat="mod" data-n="timeout" data-d="silencia temporalmente">
+          <div class="ccn"><span class="sl">/</span>timeout</div>
+          <p>Silencia temporalmente a un usuario.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MODERATE_MEMBERS</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="massban" data-d="ban masivo">
+          <div class="ccn"><span class="sl">/</span>massban</div>
+          <p>Banea múltiples usuarios.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="lockdown" data-d="bloquea un canal">
+          <div class="ccn"><span class="sl">/</span>lockdown</div>
+          <p>Bloquea un canal.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MANAGE_CHANNELS</span></div>
+        </div>
+        <div class="cc" data-cat="mod" data-n="unlockdown" data-d="desbloquea un canal">
+          <div class="ccn"><span class="sl">/</span>unlockdown</div>
+          <p>Desbloquea un canal.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MANAGE_CHANNELS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cgroup" data-cat="cfg">
+      <div class="cgh">
+        <div class="cgi">⚙️</div><span class="cgn">Configuración</span><span class="cgc" data-cc="cfg"></span>
+      </div>
+      <div class="cgrid">
+        <div class="cc" data-cat="cfg" data-n="antinuke" data-d="protección del servidor">
+          <div class="ccn"><span class="sl">/</span>antinuke</div>
+          <p>Protección antinuke.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="setlogs" data-d="configura logs">
+          <div class="ccn"><span class="sl">/</span>setlogs</div>
+          <p>Establece canal de logs.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="setupverify" data-d="configura verificación">
+          <div class="ccn"><span class="sl">/</span>setupverify</div>
+          <p>Verificación para nuevos miembros.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="editverify" data-d="edita verificación">
+          <div class="ccn"><span class="sl">/</span>editverify</div>
+          <p>Edita verificación.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="setupwelcome" data-d="configura bienvenidas">
+          <div class="ccn"><span class="sl">/</span>setupwelcome</div>
+          <p>Mensaje y canal de bienvenida.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="setleave" data-d="configura despedidas">
+          <div class="ccn"><span class="sl">/</span>setleave</div>
+          <p>Mensaje y canal de despedida.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="canal-crear" data-d="crea un canal">
+          <div class="ccn"><span class="sl">/</span>canal-crear</div>
+          <p>Crea un nuevo canal.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MANAGE_CHANNELS</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="canal-renombrar" data-d="renombra un canal">
+          <div class="ccn"><span class="sl">/</span>canal-renombrar</div>
+          <p>Cambia nombre de un canal.</p>
+          <div class="cbadges"><span class="cbadge b-perm">MANAGE_CHANNELS</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="canales-crear" data-d="crea múltiples canales">
+          <div class="ccn"><span class="sl">/</span>canales-crear</div>
+          <p>Crea varios canales.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="cfg" data-n="canales-eliminar" data-d="elimina múltiples canales">
+          <div class="ccn"><span class="sl">/</span>canales-eliminar</div>
+          <p>Elimina varios canales.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cgroup" data-cat="rec">
+      <div class="cgh">
+        <div class="cgi">📅</div><span class="cgn">Recordatorios</span><span class="cgc" data-cc="rec"></span>
+      </div>
+      <div class="cgrid">
+        <div class="cc" data-cat="rec" data-n="recordatorio" data-d="crea un recordatorio">
+          <div class="ccn"><span class="sl">/</span>recordatorio</div>
+          <p>Crea un recordatorio por DM.</p>
+        </div>
+        <div class="cc" data-cat="rec" data-n="cumpleanos" data-d="registra cumpleaños">
+          <div class="ccn"><span class="sl">/</span>cumpleanos</div>
+          <p>Registra tu cumpleaños.</p>
+        </div>
+        <div class="cc" data-cat="rec" data-n="evento" data-d="crea un evento">
+          <div class="ccn"><span class="sl">/</span>evento</div>
+          <p>Crea un evento con fecha y hora.</p>
+        </div>
+        <div class="cc" data-cat="rec" data-n="horario" data-d="muestra horarios">
+          <div class="ccn"><span class="sl">/</span>horario</div>
+          <p>Consulta o establece horarios.</p>
+        </div>
+      </div>
+    </div>
+    <div class="cgroup" data-cat="util">
+      <div class="cgh">
+        <div class="cgi">⚡</div><span class="cgn">Utilidades</span><span class="cgc" data-cc="util"></span>
+      </div>
+      <div class="cgrid">
+        <div class="cc" data-cat="util" data-n="help" data-d="menú de ayuda">
+          <div class="ccn"><span class="sl">/</span>help</div>
+          <p>Menú de ayuda por categorías.</p>
+        </div>
+        <div class="cc" data-cat="util" data-n="helpadmin" data-d="ayuda de admin">
+          <div class="ccn"><span class="sl">/</span>helpadmin</div>
+          <p>Comandos para administradores.</p>
+          <div class="cbadges"><span class="cbadge b-perm">ADMIN</span></div>
+        </div>
+        <div class="cc" data-cat="util" data-n="ping" data-d="latencia del bot">
+          <div class="ccn"><span class="sl">/</span>ping</div>
+          <p>Latencia del bot y API.</p>
+        </div>
+      </div>
+    </div>
+    <div class="empty" id="emp">
+      <div class="em">🔍</div>
+      <p>No se encontraron comandos.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Eclipse</span>
+    <nav><a href="index.html">Inicio</a><a href="#">Términos</a><a href="#">Privacidad</a></nav>
+  </footer>
+  <script>
+    const d = document.getElementById('cD'), r = document.getElementById('cR'); let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; d.style.left = mx + 'px'; d.style.top = my + 'px' });
+    (function aR() { rx += (mx - rx) * .15; ry += (my - ry) * .15; r.style.left = rx + 'px'; r.style.top = ry + 'px'; requestAnimationFrame(aR) })();
+    document.querySelectorAll('a,button,.tab,.cc').forEach(el => { el.addEventListener('mouseenter', () => { d.classList.add('h'); r.classList.add('h') }); el.addEventListener('mouseleave', () => { d.classList.remove('h'); r.classList.remove('h') }) });
+    const cv = document.getElementById('particles'), cx = cv.getContext('2d'); let ps = [];
+    function rz() { cv.width = innerWidth; cv.height = innerHeight } rz(); addEventListener('resize', rz);
+    class P { constructor() { this.reset() } reset() { this.x = Math.random() * cv.width; this.y = Math.random() * cv.height; this.s = Math.random() * 1.3 + .3; this.sx = (Math.random() - .5) * .2; this.sy = (Math.random() - .5) * .2; this.o = Math.random() * .3 + .06; this.h = Math.random() > .5 ? 270 : 290 } update() { this.x += this.sx; this.y += this.sy; if (this.x < 0 || this.x > cv.width || this.y < 0 || this.y > cv.height) this.reset() } draw() { cx.beginPath(); cx.arc(this.x, this.y, this.s, 0, Math.PI * 2); cx.fillStyle = `hsla(${this.h},80%,70%,${this.o})`; cx.fill() } }
+    for (let i = 0; i < 35; i++)ps.push(new P());
+    (function aP() { cx.clearRect(0, 0, cv.width, cv.height); for (let i = 0; i < ps.length; i++)for (let j = i + 1; j < ps.length; j++) { const dx = ps[i].x - ps[j].x, dy = ps[i].y - ps[j].y, dt = Math.sqrt(dx * dx + dy * dy); if (dt < 100) { cx.beginPath(); cx.moveTo(ps[i].x, ps[i].y); cx.lineTo(ps[j].x, ps[j].y); cx.strokeStyle = `rgba(139,92,246,${.04 * (1 - dt / 100)})`; cx.lineWidth = .5; cx.stroke() } } ps.forEach(p => { p.update(); p.draw() }); requestAnimationFrame(aP) })();
+    // Mobile menu
+    document.getElementById('mobBtn').addEventListener('click', function () { this.classList.toggle('open'); document.getElementById('navMenu').classList.toggle('open') });
+    document.querySelectorAll('#navMenu a').forEach(a => { a.addEventListener('click', () => { document.getElementById('mobBtn').classList.remove('open'); document.getElementById('navMenu').classList.remove('open') }) });
+    // Status dot
+    (async function () { try { const r = await fetch('https://discord.com/api/v10/guilds/1274463982933119079/widget.json'); if (r.ok) { const d = await r.json(); const on = d.members?.some(m => m.id === '1489676830779637992') || d.presence_count > 0; document.getElementById('navDot').classList.add(on ? 'online' : 'offline') } else { document.getElementById('navDot').classList.add('offline') } } catch { document.getElementById('navDot').classList.add('offline') } })();
+    // Counts & Filter
+    function updCounts() { document.querySelectorAll('[data-cc]').forEach(el => { const c = el.dataset.cc; const v = document.querySelectorAll(`.cc[data-cat="${c}"]:not(.hid)`).length; const t = document.querySelectorAll(`.cc[data-cat="${c}"]`).length; el.textContent = v + ' / ' + t }) } updCounts();
+    const si = document.getElementById('si'), sc = document.getElementById('sc'), emp = document.getElementById('emp'); let aCat = 'all';
+    function filter() { const q = si.value.toLowerCase().trim(); let vis = 0; document.querySelectorAll('.cc').forEach(c => { const mc = aCat === 'all' || c.dataset.cat === aCat; const ms = !q || c.dataset.n.includes(q) || c.dataset.d.includes(q); if (mc && ms) { c.classList.remove('hid'); c.style.animation = 'fadeUp .25s ease both'; vis++ } else { c.classList.add('hid'); c.style.animation = '' } }); document.querySelectorAll('.cgroup').forEach(g => { const gc = g.dataset.cat; const mf = aCat === 'all' || gc === aCat; const hv = g.querySelectorAll('.cc:not(.hid)').length > 0; g.classList.toggle('hid', !mf || !hv) }); sc.textContent = q ? vis + ' comando' + (vis !== 1 ? 's' : '') + ' encontrado' + (vis !== 1 ? 's' : '') : ''; emp.classList.toggle('vis', vis === 0); updCounts() }
+    document.querySelectorAll('.tab').forEach(t => { t.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(x => x.classList.remove('act')); t.classList.add('act'); aCat = t.dataset.cat; filter() }) });
+    si.addEventListener('input', filter);
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); si.focus() } });
+  </script>
+</body>
+
+</html>

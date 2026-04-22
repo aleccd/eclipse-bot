@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eclipse ─ Bot multipropósito para Discord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #09080e;
+      --bg2: #13111e;
+      --bg3: #181527;
+      --accent: #8b5cf6;
+      --accent2: #7c3aed;
+      --alight: #a78bfa;
+      --aglow: rgba(139, 92, 246, .3);
+      --asoft: rgba(139, 92, 246, .08);
+      --aborder: rgba(139, 92, 246, .18);
+      --pink: #d946ef;
+      --pglow: rgba(217, 70, 239, .15);
+      --t1: #eae8f0;
+      --t2: #918da0;
+      --t3: #5e5872;
+      --border: rgba(255, 255, 255, .06);
+      --font: 'Outfit', sans-serif;
+      --mono: 'JetBrains Mono', monospace
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--t1);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a,
+    button {
+      text-decoration: none;
+      color: inherit
+    }
+
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2a2538;
+      border-radius: 3px
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-12px)
+      }
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px var(--aglow)
+      }
+
+      50% {
+        box-shadow: 0 0 40px var(--aglow)
+      }
+    }
+
+    @keyframes eclipseRotate {
+      from {
+        transform: rotate(0)
+      }
+
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @keyframes grain {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      10% {
+        transform: translate(-2%, -2%)
+      }
+
+      50% {
+        transform: translate(-1%, 3%)
+      }
+
+      90% {
+        transform: translate(-3%, 2%)
+      }
+    }
+
+    .aos {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    .aos.v {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      animation: grain 4s steps(6) infinite
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      height: 64px;
+      background: rgba(9, 8, 14, .85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn .5s ease
+    }
+
+    .hl {
+      display: flex;
+      align-items: center;
+      gap: 36px
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform .3s
+    }
+
+    .logo:hover {
+      transform: scale(1.04)
+    }
+
+    .logo-i {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      position: relative;
+      box-shadow: 0 0 16px var(--aglow)
+    }
+
+    .logo-i::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: var(--bg);
+      border-radius: 50%;
+      top: 3px;
+      right: 1px
+    }
+
+    .logo-t {
+      font-weight: 700;
+      font-size: 17px;
+      background: linear-gradient(135deg, #fff 30%, var(--alight));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    nav {
+      display: flex;
+      gap: 26px
+    }
+
+    nav a {
+      color: var(--t1);
+      font-size: 14px;
+      font-weight: 500;
+      position: relative;
+      transition: color .2s
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--pink));
+      border-radius: 1px;
+      transition: width .3s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    nav a:hover {
+      color: var(--alight)
+    }
+
+    nav a:hover::after {
+      width: 100%
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--t3);
+      transition: background .3s, box-shadow .3s
+    }
+
+    .status-dot.online {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, .4)
+    }
+
+    .status-dot.offline {
+      background: #f87171;
+      box-shadow: 0 0 8px rgba(248, 113, 113, .4)
+    }
+
+    @keyframes statusPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 8px rgba(74, 222, 128, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 14px rgba(74, 222, 128, .6)
+      }
+    }
+
+    .btn-dc {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all .25s;
+      box-shadow: 0 2px 12px var(--aglow)
+    }
+
+    .btn-dc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px var(--aglow)
+    }
+
+    .btn-dc svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .mob {
+      display: none;
+      background: none;
+      border: none;
+      width: 28px;
+      height: 28px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      align-items: center
+    }
+
+    .mob span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--t2);
+      border-radius: 1px
+    }
+
+    /* Hero — compact */
+    .hero {
+      position: relative;
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 30px;
+      overflow: hidden
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(139, 92, 246, .13) 0%, transparent 70%);
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      pointer-events: none
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(217, 70, 239, .07) 0%, transparent 70%);
+      bottom: 8%;
+      right: 8%;
+      border-radius: 50%;
+      pointer-events: none
+    }
+
+    .vbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--asoft);
+      border: 1px solid var(--aborder);
+      border-radius: 100px;
+      padding: 5px 16px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--alight);
+      margin-bottom: 20px;
+      animation: fadeUp .5s ease both .1s
+    }
+
+    .vbadge .dot {
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulseGlow 2s infinite
+    }
+
+    .hero-logo {
+      margin-bottom: 24px;
+      animation: fadeUp .5s ease both .2s, float 5s ease-in-out infinite .8s
+    }
+
+    .ecl {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #c026d3, var(--pink));
+      position: relative;
+      box-shadow: 0 0 70px var(--aglow), 0 0 35px var(--pglow), 0 20px 50px rgba(0, 0, 0, .5)
+    }
+
+    .ecl::after {
+      content: '';
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      background: var(--bg);
+      border-radius: 50%;
+      top: 7px;
+      right: 3px
+    }
+
+    .ecl-ring {
+      position: absolute;
+      width: 146px;
+      height: 146px;
+      border: 1px solid rgba(139, 92, 246, .15);
+      border-radius: 50%;
+      animation: eclipseRotate 20s linear infinite
+    }
+
+    .ecl-ring::before {
+      content: '';
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: var(--alight);
+      border-radius: 50%;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 10px var(--aglow)
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+      max-width: 680px;
+      animation: fadeUp .5s ease both .3s
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .hero>p {
+      color: var(--t2);
+      font-size: 16px;
+      max-width: 460px;
+      margin-top: 12px;
+      line-height: 1.65;
+      animation: fadeUp .5s ease both .4s
+    }
+
+    .hbtns {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      animation: fadeUp .5s ease both .5s
+    }
+
+    .bp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 11px;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 14.5px;
+      border: none;
+      transition: all .25s;
+      box-shadow: 0 4px 18px var(--aglow)
+    }
+
+    .bp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--aglow)
+    }
+
+    .bs {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg2);
+      color: var(--t1);
+      padding: 12px 28px;
+      border-radius: 11px;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 14.5px;
+      border: 1px solid var(--border);
+      transition: all .25s
+    }
+
+    .bs:hover {
+      background: var(--bg3);
+      border-color: var(--aborder);
+      transform: translateY(-2px)
+    }
+
+    /* Features — 2x2 compact */
+    .sec {
+      padding: 40px 24px;
+      max-width: 1060px;
+      margin: 0 auto
+    }
+
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px
+    }
+
+    .fcard {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 26px 20px;
+      transition: all .3s cubic-bezier(.16, 1, .3, 1);
+      position: relative;
+      overflow: hidden
+    }
+
+    .fcard::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--pink), transparent);
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .fcard:hover {
+      background: var(--bg3);
+      border-color: var(--aborder);
+      transform: translateY(-3px)
+    }
+
+    .fcard:hover::before {
+      opacity: 1
+    }
+
+    .fi {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+      background: var(--asoft);
+      border: 1px solid var(--aborder)
+    }
+
+    .fcard h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 7px
+    }
+
+    .fcard p {
+      font-size: 13px;
+      color: var(--t2);
+      line-height: 1.6
+    }
+
+    /* Command Preview — compact strip */
+    .cmd-preview {
+      padding: 30px 24px;
+      max-width: 1060px;
+      margin: 0 auto
+    }
+
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px
+    }
+
+    .cmd-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.02em
+    }
+
+    .cmd-header h2 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .cmd-more {
+      font-size: 13px;
+      color: var(--alight);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: gap .2s
+    }
+
+    .cmd-more:hover {
+      gap: 8px
+    }
+
+    .cmd-more svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .cmd-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px
+    }
+
+    .cmd-pill {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: all .25s;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .cmd-pill:hover {
+      border-color: var(--aborder);
+      background: var(--bg3);
+      transform: translateY(-2px)
+    }
+
+    .cmd-pill .slash {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--alight);
+      white-space: nowrap;
+      flex-shrink: 0
+    }
+
+    .cmd-pill .prefix {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pink);
+      white-space: nowrap;
+      flex-shrink: 0
+    }
+
+    .cmd-pill .cdesc {
+      font-size: 12.5px;
+      color: var(--t3);
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .cmd-pill .ctag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      margin-left: auto;
+      flex-shrink: 0
+    }
+
+    .ctag-eco {
+      background: rgba(34, 197, 94, .1);
+      color: #4ade80
+    }
+
+    .ctag-mod {
+      background: rgba(251, 191, 36, .1);
+      color: #fbbf24
+    }
+
+    .ctag-cfg {
+      background: rgba(56, 189, 248, .1);
+      color: #38bdf8
+    }
+
+    .cmd-cta {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--t3)
+    }
+
+    .cmd-cta span {
+      color: var(--alight);
+      font-weight: 600
+    }
+
+    /* Testimonials compact */
+    .testi {
+      padding: 40px 24px;
+      max-width: 1060px;
+      margin: 0 auto;
+      text-align: center
+    }
+
+    .testi h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -.02em
+    }
+
+    .testi h2 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .tgrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: left
+    }
+
+    .tcard {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 24px;
+      transition: all .3s;
+      position: relative
+    }
+
+    .tcard:hover {
+      border-color: var(--aborder);
+      transform: translateY(-3px)
+    }
+
+    .tcard::before {
+      content: '"';
+      position: absolute;
+      top: 12px;
+      right: 20px;
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--asoft);
+      line-height: 1
+    }
+
+    .tcard .tt {
+      font-size: 13.5px;
+      color: var(--t2);
+      line-height: 1.6;
+      margin-bottom: 16px
+    }
+
+    .tcard .ta {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .tav {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0
+    }
+
+    .tan {
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .tar {
+      font-size: 11px;
+      color: var(--t3)
+    }
+
+    /* FAQ compact */
+    .faq {
+      padding: 40px 24px;
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center
+    }
+
+    .faq h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -.02em
+    }
+
+    .faq h2 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .flist {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .fitem {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color .3s
+    }
+
+    .fitem:hover,
+    .fitem.open {
+      border-color: var(--aborder)
+    }
+
+    .fq {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--t1);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 16px 20px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color .2s
+    }
+
+    .fq:hover {
+      color: var(--alight)
+    }
+
+    .fchev {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+      color: var(--t3)
+    }
+
+    .fitem.open .fchev {
+      transform: rotate(180deg);
+      color: var(--accent)
+    }
+
+    .fans {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    .fans-i {
+      padding: 0 20px 16px;
+      font-size: 13px;
+      color: var(--t2);
+      line-height: 1.65
+    }
+
+    .fitem.open .fans {
+      max-height: 180px
+    }
+
+    /* Changelog compact */
+    .clog {
+      padding: 40px 24px;
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center
+    }
+
+    .clog h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -.02em
+    }
+
+    .clog h2 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .ctl {
+      text-align: left;
+      position: relative;
+      padding-left: 28px
+    }
+
+    .ctl::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--pink), transparent);
+      border-radius: 1px
+    }
+
+    .centry {
+      position: relative;
+      margin-bottom: 20px
+    }
+
+    .centry::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 7px;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 8px var(--aglow)
+    }
+
+    .cdate {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--alight);
+      margin-bottom: 5px
+    }
+
+    .cver {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .cchanges {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .cchanges li {
+      font-size: 13px;
+      color: var(--t2);
+      line-height: 1.5;
+      padding-left: 16px;
+      position: relative
+    }
+
+    .cchanges li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--aborder)
+    }
+
+    .ctg {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      margin-right: 5px
+    }
+
+    .ctg-n {
+      background: rgba(34, 197, 94, .12);
+      color: #4ade80
+    }
+
+    .ctg-s {
+      background: rgba(139, 92, 246, .12);
+      color: var(--alight)
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      padding: 35px 24px;
+      text-align: center
+    }
+
+    .stats-strip h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px
+    }
+
+    .stats-strip h2 span {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .stats-strip>p {
+      color: var(--t2);
+      font-size: 14px;
+      margin-bottom: 24px
+    }
+
+    .srow {
+      display: flex;
+      justify-content: center;
+      gap: 60px
+    }
+
+    .snum {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      background: linear-gradient(135deg, #fff, var(--alight));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .slbl {
+      font-size: 13px;
+      color: var(--t3);
+      margin-top: 4px;
+      font-weight: 500
+    }
+
+    /* CTA */
+    .cta {
+      padding: 35px 24px 60px;
+      text-align: center
+    }
+
+    .cta-box {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--pink), transparent)
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 10px
+    }
+
+    .cta-box p {
+      color: var(--t2);
+      font-size: 14px;
+      margin-bottom: 24px
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--t3);
+      position: relative;
+      z-index: 1
+    }
+
+    footer nav {
+      display: flex;
+      gap: 20px
+    }
+
+    footer nav a {
+      color: var(--t3);
+      transition: color .2s
+    }
+
+    footer nav a:hover {
+      color: var(--alight)
+    }
+
+    @media(max-width:900px) {
+      .fgrid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .cmd-strip {
+        grid-template-columns: 1fr
+      }
+
+      .tgrid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .srow {
+        gap: 40px
+      }
+    }
+
+    @media(max-width:700px) {
+
+      body,
+      a,
+      button {
+        cursor: auto
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        display: none
+      }
+
+      header {
+        padding: 0 16px;
+        height: 58px
+      }
+
+      header nav {
+        display: none;
+        position: absolute;
+        top: 58px;
+        left: 0;
+        right: 0;
+        background: rgba(9, 8, 14, .95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        flex-direction: column;
+        padding: 16px 20px;
+        gap: 0;
+        border-bottom: 1px solid var(--border)
+      }
+
+      header nav.open {
+        display: flex
+      }
+
+      header nav a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 15px
+      }
+
+      header nav a:last-child {
+        border-bottom: none
+      }
+
+      .mob {
+        display: flex
+      }
+
+      .mob.open span:nth-child(1) {
+        transform: rotate(45deg) translate(4px, 4px)
+      }
+
+      .mob.open span:nth-child(2) {
+        opacity: 0
+      }
+
+      .mob.open span:nth-child(3) {
+        transform: rotate(-45deg) translate(4px, -4px)
+      }
+
+      .btn-dc span {
+        display: none
+      }
+
+      .btn-dc {
+        padding: 9px
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 90px 20px 30px
+      }
+
+      .hero h1 {
+        font-size: 1.8rem
+      }
+
+      .hero>p {
+        font-size: 14px;
+        margin-top: 10px
+      }
+
+      .ecl {
+        width: 90px;
+        height: 90px
+      }
+
+      .ecl::after {
+        width: 68px;
+        height: 68px;
+        top: 6px;
+        right: 2px
+      }
+
+      .ecl-ring {
+        width: 120px;
+        height: 120px
+      }
+
+      .hbtns {
+        flex-direction: column;
+        width: 100%;
+        max-width: 280px;
+        gap: 10px
+      }
+
+      .hbtns .bp,
+      .hbtns .bs {
+        justify-content: center;
+        width: 100%
+      }
+
+      .fgrid {
+        grid-template-columns: 1fr
+      }
+
+      .cmd-strip {
+        grid-template-columns: 1fr
+      }
+
+      .tgrid {
+        grid-template-columns: 1fr
+      }
+
+      .srow {
+        flex-direction: column;
+        gap: 16px
+      }
+
+      .cta-box {
+        padding: 32px 20px
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+        padding: 20px 16px
+      }
+
+      .sec,
+      .cmd-preview,
+      .testi,
+      .faq,
+      .clog,
+      .stats-strip,
+      .cta {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cursor-dot" id="cD"></div>
+  <div class="cursor-ring" id="cR"></div>
+  <canvas id="particles"></canvas>
+
+  <header>
+    <div class="hl">
+      <a href="#" class="logo">
+        <div class="logo-i"></div><span class="logo-t">Eclipse</span>
+      </a>
+      <nav>
+        <a href="eclipse-commands.html">Commands</a>
+        <a href="#faq">FAQ</a>
+        <a href="#changelog">Support</a>
+        <a href="eclipse-status.html" class="nav-status"><span class="status-dot" id="navDot"></span>Status</a>
+      </nav>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="mob" aria-label="Menú"><span></span><span></span><span></span></button>
+      <button class="btn-dc">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+        </svg>
+        <span>PROXIMAMENTE</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="vbadge"><span class="dot"></span>v1.0 disponible</div>
+    <div class="hero-logo" data-speed="0.03">
+      <div class="ecl">
+        <div class="ecl-ring"></div>
+      </div>
+    </div>
+    <h1>Your <span>all-in-one</span> assistant for Discord</h1>
+    <p>Economía, moderación, configuración, recordatorios y más. Todo en un solo bot.</p>
+    <div class="hbtns">
+      <a href="#" class="bp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>Agregar</a>
+      <a href="eclipse-commands.html" class="bs">Comandos</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="sec">
+    <div class="fgrid">
+      <div class="fcard aos">
+        <div class="fi">💰</div>
+        <h3>Economía</h3>
+        <p>+20 comandos: balance, daily, tienda, inventario, pesca, caza, ruleta, robos y más.</p>
+      </div>
+      <div class="fcard aos">
+        <div class="fi">🛡️</div>
+        <h3>Moderación</h3>
+        <p>Ban, kick, warn, timeout, lockdown, massban y sistema de advertencias completo.</p>
+      </div>
+      <div class="fcard aos">
+        <div class="fi">⚙️</div>
+        <h3>Configuración</h3>
+        <p>Antinuke, logs, verificación, bienvenidas, despedidas y canales personalizables.</p>
+      </div>
+      <div class="fcard aos">
+        <div class="fi">📅</div>
+        <h3>Recordatorios</h3>
+        <p>Cumpleaños, eventos, horarios y recordatorios personalizados para tu server.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Command Preview — solo algunos, incitar a ver más -->
+  <section class="cmd-preview aos">
+    <div class="cmd-header">
+      <h2>Algunos <span>Comandos</span></h2>
+      <a href="eclipse-commands.html" class="cmd-more">Ver todos <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg></a>
+    </div>
+    <div class="cmd-strip">
+      <div class="cmd-pill"><span class="prefix">!daily</span><span class="cdesc">Recompensa diaria</span><span
+          class="ctag ctag-eco">ECO</span></div>
+      <div class="cmd-pill"><span class="prefix">!fish</span><span class="cdesc">Pesca y vende</span><span
+          class="ctag ctag-eco">ECO</span></div>
+      <div class="cmd-pill"><span class="prefix">!rob</span><span class="cdesc">Roba a otro usuario</span><span
+          class="ctag ctag-eco">ECO</span></div>
+      <div class="cmd-pill"><span class="slash">/ban</span><span class="cdesc">Banea un usuario</span><span
+          class="ctag ctag-mod">MOD</span></div>
+      <div class="cmd-pill"><span class="slash">/warn</span><span class="cdesc">Advierte un usuario</span><span
+          class="ctag ctag-mod">MOD</span></div>
+      <div class="cmd-pill"><span class="slash">/lockdown</span><span class="cdesc">Bloquea un canal</span><span
+          class="ctag ctag-mod">MOD</span></div>
+      <div class="cmd-pill"><span class="slash">/setlogs</span><span class="cdesc">Configura logs</span><span
+          class="ctag ctag-cfg">CFG</span></div>
+      <div class="cmd-pill"><span class="slash">/setupwelcome</span><span class="cdesc">Bienvenidas</span><span
+          class="ctag ctag-cfg">CFG</span></div>
+      <div class="cmd-pill"><span class="slash">/antinuke</span><span class="cdesc">Protección del server</span><span
+          class="ctag ctag-cfg">CFG</span></div>
+    </div>
+    <div class="cmd-cta">+50 comandos más disponibles. <a href="eclipse-commands.html"><span>Ver lista completa
+          →</span></a></div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testi aos">
+    <h2>Lo que dicen los <span>Usuarios</span></h2>
+    <div class="tgrid">
+      <div class="tcard">
+        <p class="tt">La economía es adictiva. Mis miembros compiten todo el día por el leaderboard.</p>
+        <div class="ta">
+          <div class="tav">D</div>
+          <div>
+            <div class="tan">DarkMaster</div>
+            <div class="tar">Admin · Gaming Server</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <p class="tt">Antes tenía 5 bots. Con Eclipse tengo todo en uno y el antinuke me salvó varias veces.</p>
+        <div class="ta">
+          <div class="tav">L</div>
+          <div>
+            <div class="tan">Luna_Dev</div>
+            <div class="tar">Owner · Comunidad Dev</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <p class="tt">El sistema de verificación y bienvenidas le dio otro nivel a mi servidor.</p>
+        <div class="ta">
+          <div class="tav">R</div>
+          <div>
+            <div class="tan">RxNova</div>
+            <div class="tar">Admin · Chill Server</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <p class="tt">Los recordatorios de cumpleaños son un detalle increíble. A mis miembros les encanta.</p>
+        <div class="ta">
+          <div class="tav">S</div>
+          <div>
+            <div class="tan">SkyLine</div>
+            <div class="tar">Owner · Anime Community</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <p class="tt">El lockdown me salvó cuando raidearon mi server. En un segundo bloqueé todo.</p>
+        <div class="ta">
+          <div class="tav">K</div>
+          <div>
+            <div class="tan">KaitoX</div>
+            <div class="tar">Admin · RP Server</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <p class="tt">La tienda y el inventario hacen que la economía se sienta como un juego real. 10/10.</p>
+        <div class="ta">
+          <div class="tav">M</div>
+          <div>
+            <div class="tan">MikeGG</div>
+            <div class="tar">Mod · Trading Server</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq aos" id="faq">
+    <h2>Preguntas <span>Frecuentes</span></h2>
+    <div class="flist">
+      <div class="fitem"><button class="fq">¿Eclipse es gratis?<svg class="fchev" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg></button>
+        <div class="fans">
+          <div class="fans-i">Sí, Eclipse es completamente gratis. Todas las funciones están disponibles sin costo.
+          </div>
+        </div>
+      </div>
+      <div class="fitem"><button class="fq">¿Los comandos de economía usan ! o /?<svg class="fchev" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg></button>
+        <div class="fans">
+          <div class="fans-i">Los de economía usan el prefijo ! (ej: !daily, !balance). El resto usa slash commands /
+            (ej: /ban, /kick).</div>
+        </div>
+      </div>
+      <div class="fitem"><button class="fq">¿Los datos de economía se guardan?<svg class="fchev" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg></button>
+        <div class="fans">
+          <div class="fans-i">Sí, todos los datos se guardan de forma persistente. No se pierden al reiniciar el bot.
+          </div>
+        </div>
+      </div>
+      <div class="fitem"><button class="fq">¿Dónde reporto bugs o sugiero funciones?<svg class="fchev"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg></button>
+        <div class="fans">
+          <div class="fans-i">Únete a nuestro servidor de soporte en Discord. Tenemos canales para bugs y sugerencias.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Changelog -->
+  <section class="clog aos" id="changelog">
+    <h2>Change<span>log</span></h2>
+    <div class="ctl">
+      <div class="centry">
+        <div class="cdate">20 Abril 2026</div>
+        <div class="cver">v1.0.0 — Lanzamiento</div>
+        <ul class="cchanges">
+          <li><span class="ctg ctg-n">NEW</span>Sistema de economía con +20 comandos</li>
+          <li><span class="ctg ctg-n">NEW</span>Moderación completa con warnings</li>
+          <li><span class="ctg ctg-n">NEW</span>Configuración: antinuke, logs, welcome</li>
+          <li><span class="ctg ctg-n">NEW</span>Recordatorios y eventos</li>
+        </ul>
+      </div>
+      <div class="centry">
+        <div class="cdate">Próximamente</div>
+        <div class="cver">v1.1.0 — En desarrollo</div>
+        <ul class="cchanges">
+          <li><span class="ctg ctg-s">SOON</span>Sistema de niveles y XP</li>
+          <li><span class="ctg ctg-s">SOON</span>Tickets de soporte</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-strip aos">
+    <h2>¿Por qué <span>Eclipse</span>?</h2>
+    <p>Todo en un solo bot. Sin complicaciones.</p>
+    <div class="srow">
+      <div>
+        <div class="snum" data-target="200" data-suffix="+">0</div>
+        <div class="slbl">Servidores</div>
+      </div>
+      <div>
+        <div class="snum" data-target="50" data-suffix="+">0</div>
+        <div class="slbl">Comandos</div>
+      </div>
+      <div>
+        <div class="snum" data-target="99.99" data-suffix="%" data-decimal="true">0</div>
+        <div class="slbl">En línea</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta-box aos">
+      <h2>¿Qué estás esperando?</h2>
+      <p>Únete al servidor de soporte o agrega Eclipse a tu servidor ahora.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="#" class="bp" style="font-size:15px;padding:13px 32px"><svg width="16" height="16" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>Agregar</a>
+        <a href="#" class="bs" style="font-size:15px;padding:13px 32px">Servidor de Soporte</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2025 Eclipse</span>
+    <nav><a href="#">Términos</a><a href="#">Privacidad</a></nav>
+  </footer>
+
+  <script>
+    const d = document.getElementById('cD'), r = document.getElementById('cR'); let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; d.style.left = mx + 'px'; d.style.top = my + 'px' });
+    (function aR() { rx += (mx - rx) * .15; ry += (my - ry) * .15; r.style.left = rx + 'px'; r.style.top = ry + 'px'; requestAnimationFrame(aR) })();
+    document.querySelectorAll('a,button,.fcard,.cmd-pill,.tcard,.fq').forEach(el => { el.addEventListener('mouseenter', () => { d.classList.add('h'); r.classList.add('h') }); el.addEventListener('mouseleave', () => { d.classList.remove('h'); r.classList.remove('h') }) });
+    const cv = document.getElementById('particles'), cx = cv.getContext('2d'); let ps = [];
+    function rz() { cv.width = innerWidth; cv.height = innerHeight } rz(); addEventListener('resize', rz);
+    class P { constructor() { this.reset() } reset() { this.x = Math.random() * cv.width; this.y = Math.random() * cv.height; this.s = Math.random() * 1.5 + .4; this.sx = (Math.random() - .5) * .25; this.sy = (Math.random() - .5) * .25; this.o = Math.random() * .3 + .08; this.h = Math.random() > .5 ? 270 : 290 } update() { this.x += this.sx; this.y += this.sy; if (this.x < 0 || this.x > cv.width || this.y < 0 || this.y > cv.height) this.reset() } draw() { cx.beginPath(); cx.arc(this.x, this.y, this.s, 0, Math.PI * 2); cx.fillStyle = `hsla(${this.h},80%,70%,${this.o})`; cx.fill() } }
+    for (let i = 0; i < 40; i++)ps.push(new P());
+    (function aP() { cx.clearRect(0, 0, cv.width, cv.height); for (let i = 0; i < ps.length; i++)for (let j = i + 1; j < ps.length; j++) { const dx = ps[i].x - ps[j].x, dy = ps[i].y - ps[j].y, dt = Math.sqrt(dx * dx + dy * dy); if (dt < 100) { cx.beginPath(); cx.moveTo(ps[i].x, ps[i].y); cx.lineTo(ps[j].x, ps[j].y); cx.strokeStyle = `rgba(139,92,246,${.05 * (1 - dt / 100)})`; cx.lineWidth = .5; cx.stroke() } } ps.forEach(p => { p.update(); p.draw() }); requestAnimationFrame(aP) })();
+    const obs = new IntersectionObserver(e => { e.forEach(en => { if (en.isIntersecting) en.target.classList.add('v') }) }, { threshold: .1, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.aos').forEach(el => obs.observe(el));
+    const cO = new IntersectionObserver(e => { e.forEach(en => { if (!en.isIntersecting) return; const el = en.target; if (el.dataset.counted) return; el.dataset.counted = '1'; const t = parseFloat(el.dataset.target), sf = el.dataset.suffix || '', dc = el.dataset.decimal === 'true', dur = 1600, st = performance.now(); (function a(n) { const p = Math.min((n - st) / dur, 1), ea = 1 - Math.pow(1 - p, 4); el.textContent = (dc ? (ea * t).toFixed(2) : Math.floor(ea * t)) + sf; if (p < 1) requestAnimationFrame(a) })(st) }) }, { threshold: .5 });
+    document.querySelectorAll('.snum').forEach(el => cO.observe(el));
+    document.querySelectorAll('.fq').forEach(b => { b.addEventListener('click', () => { const i = b.parentElement, w = i.classList.contains('open'); document.querySelectorAll('.fitem').forEach(x => x.classList.remove('open')); if (!w) i.classList.add('open') }) });
+    document.querySelectorAll('a[href^="#"]').forEach(a => { a.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelector('nav').classList.remove('open'); document.querySelector('.mob').classList.remove('open') }) });
+    // Mobile menu
+    document.querySelector('.mob').addEventListener('click', function () { this.classList.toggle('open'); document.querySelector('header nav').classList.toggle('open') });
+    // Status check
+    (async function () { try { const r = await fetch('https://discord.com/api/v10/guilds/1274463982933119079/widget.json'); if (r.ok) { const d = await r.json(); const on = d.members?.some(m => m.id === '1489676830779637992') || d.presence_count > 0; document.getElementById('navDot').classList.add(on ? 'online' : 'offline') } else { document.getElementById('navDot').classList.add('offline') } } catch { document.getElementById('navDot').classList.add('offline') } })();
+  </script>
+</body>
+
+</html>
